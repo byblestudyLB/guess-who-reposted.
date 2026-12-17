@@ -94,7 +94,7 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <div class="footer">Made for 2–15 friends · Free to play · No TikTok login</div>
 </main>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,get,update,onValue,runTransaction,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const MIN_PLAYERS=2, MAX_PLAYERS=15, TOTAL_ROUNDS=5, MAX_IMAGE_BYTES=1.5*1024*1024;
@@ -197,7 +197,7 @@ function escapeRoom(){
 }
 async function connect(c){
  config=c;localStorage.setItem("gwr_config",JSON.stringify(c));
- const app=initializeApp(c);db=getDatabase(app);const auth=getAuth(app);
+ const app=getApps().find(a=>a.name==="gwr")||initializeApp(c,"gwr");db=getDatabase(app);const auth=getAuth(app);
  await signInAnonymously(auth);uid=auth.currentUser.uid;
  show("setupNotice",false);show("home",true);say("Connected! Create a room or join with a code.");
 }
@@ -207,7 +207,7 @@ $("saveConfig").onclick=async()=>{
  try{await connect(c)}catch(e){say("Connection failed: "+e.message,true)}
 };
 config=loadConfig();
-if(config){try{await connect(config)}catch(e){localStorage.removeItem("gwr_config");say("Firebase connection error ("+(e.code||"unknown")+"): "+(e.message||"Check Firebase settings."),true);show("setupNotice",true)}}
+if(config){try{await connect(config)}catch(e){localStorage.removeItem("gwr_config");say("Firebase error: "+(e.code||"unknown")+" — "+(e.message||"Please check Firebase settings."),true);show("setupNotice",true)}}
 $("createRoom").onclick=async()=>{
  const name=clean($("playerName").value);
  if(!name)return say("Enter your nickname first.",true);
