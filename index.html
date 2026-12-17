@@ -106,7 +106,7 @@ let shownImage=null,loadingImage=null,imageRetries=0;
 const say=(m,bad=false)=>{$("toast").textContent=m;$("toast").className="footer "+(bad?"error":"success")};
 const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
 const clean=s=>String(s||"").trim().replace(/[.#$/[\]]/g,"").slice(0,18);
-function loadConfig(){try{return JSON.parse(localStorage.getItem("gwr_config")||"null")||{apiKey:"AIzaSyD7IUewOut4maBGmtRGBnvtLAUjb0RQYtU",authDomain:"guesswhoreposted.firebaseapp.com",databaseURL:"https://guesswhoreposted-default-rtdb.firebaseio.com",projectId:"guesswhoreposted",appId:"1:928268259677:web:e01745223dd1d1929558b4"}}catch{return{apiKey:"AIzaSyD7IUewOut4maBGmtRGBnvtLAUjb0RQYtU",authDomain:"guesswhoreposted.firebaseapp.com",databaseURL:"https://guesswhoreposted-default-rtdb.firebaseio.com",projectId:"guesswhoreposted",appId:"1:928268259677:web:e01745223dd1d1929558b4"}}}
+function loadConfig(){return{apiKey:"AIzaSyD7IUewOut4maBGmtRGBnvtLAUjb0RQYtU",authDomain:"guesswhoreposted.firebaseapp.com",databaseURL:"https://guesswhoreposted-default-rtdb.firebaseio.com",projectId:"guesswhoreposted",storageBucket:"guesswhoreposted.firebasestorage.app",messagingSenderId:"928268259677",appId:"1:928268259677:web:e01745223dd1d1929558b4"}}
 const roomRef=(code=roomId)=>ref(db,"rooms/"+code);
 function playersList(){return Object.entries(roomData?.players||{}).map(([id,p])=>({id,...p,score:p.score||0}))}
 function orderedScores(){return playersList().sort((a,b)=>(b.score-a.score)||String(a.name).localeCompare(String(b.name)))}
