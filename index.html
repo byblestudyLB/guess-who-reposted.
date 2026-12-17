@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d1d"><title>Guess Who Reposted That?</title>
+<style>
+:root{--bg:#100d1d;--panel:#1b1730;--panel2:#25203d;--ink:#f7f3ff;--muted:#b9b0d0;--purple:#a78bfa;--pink:#f0abfc;--line:#393152;--green:#86efac;--red:#fda4af}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39245f 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:22px 16px 50px}.brand{text-align:center;margin:14px 0 24px}.eyebrow{color:var(--pink);font-weight:800;letter-spacing:.17em;font-size:.72rem}.brand h1{font-size:clamp(2rem,8vw,3.6rem);line-height:.98;margin:10px 0;background:linear-gradient(100deg,#fff,#d8b4fe,#f0abfc);color:transparent;background-clip:text;letter-spacing:-.055em}.brand p{color:var(--muted);margin:12px 0}
+.card{background:linear-gradient(145deg,#211b38,#171427);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 55px #0003}
+h2{margin:0 0 12px;font-size:1.25rem}h3{margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:.86rem}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.stack{display:grid;gap:12px}
+input,select,button{font:inherit;border-radius:13px}input,select{width:100%;padding:13px 14px;background:#100d1d;color:var(--ink);border:1px solid #51466e;outline:none}input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa22}label{display:block;color:#d8d0e8;font-size:.9rem;font-weight:650;margin:0 0 6px}
+button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:linear-gradient(100deg,#a78bfa,#e9a8f5);color:#171026;transition:transform .12s,filter .12s}button:active{transform:scale(.98)}button.secondary{background:#302847;color:var(--ink);border:1px solid #51466e}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}.pill{display:inline-flex;border:1px solid #594b78;border-radius:999px;padding:5px 10px;color:#dfd2ff;font-size:.78rem;font-weight:750}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.player{background:#29223f;border:1px solid #43385d;border-radius:13px;padding:10px}.player b{display:block}.player span{color:var(--muted);font-size:.8rem}
+.notice{background:#29213e;border:1px solid #594b78;padding:12px 14px;border-radius:13px;color:#e7ddff}.error{color:var(--red)}.success{color:var(--green)}
+.repost{background:#08070d;border-radius:18px;overflow:hidden;border:1px solid #403653}.repost img{display:block;width:100%;max-height:min(480px,50vh);min-height:120px;object-fit:contain;background:#08070d}.repost .caption{padding:13px;color:#e8e0f6}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#2b2441;border:1px solid #51466e;color:white;text-align:left}.choice.selected{border-color:var(--pink);background:#493052}.scoreline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.scoreline:last-child{border:0}.bigcode{font-size:2rem;letter-spacing:.18em;font-weight:900;color:#e9d5ff}.footer{text-align:center;color:#827995;font-size:.78rem;margin-top:22px}
+.player b,.choice,.scoreline span{overflow-wrap:anywhere}
+@media(min-width:600px){main{padding-top:32px}.card{padding:24px}.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="eyebrow">THE FRIEND GROUP EDITION</div><h1>WHO REPOSTED<br>THAT? 👀</h1><p>One repost. Up to fifteen suspects. Absolutely no trust.</p></header>
+<section id="setupNotice" class="card">
+<h2>First, connect your free game database</h2>
+<p class="muted small">This game uses Firebase's free tier for live rooms across everyone's phones. Add your Firebase web-app settings below once, then host it on GitHub Pages or another static host.</p>
+<div class="stack">
+<div><label for="apiKey">apiKey</label><input id="apiKey" placeholder="Firebase apiKey"></div>
+<div><label for="authDomain">authDomain</label><input id="authDomain" placeholder="your-project.firebaseapp.com"></div>
+<div><label for="databaseURL">databaseURL</label><input id="databaseURL" placeholder="https://your-project-default-rtdb..."></div>
+<div><label for="projectId">projectId</label><input id="projectId" placeholder="Firebase project ID"></div>
+<div><label for="appId">appId</label><input id="appId" placeholder="Firebase appId"></div>
+<button id="saveConfig">Connect game</button>
+</div>
+<p class="muted small">Setup guide is included in README.txt. Firebase is a third-party service; its free-tier limits and terms apply.</p>
+</section>
+<section id="home" class="card hidden">
+<h2>Ready to expose your friends?</h2>
+<div class="stack">
+<div><label for="playerName">Your nickname</label><input id="playerName" maxlength="18" placeholder="e.g. Anto"></div>
+<div class="row"><div><label for="maxPlayers">Room size (2–15 players)</label><select id="maxPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option selected>15</option></select></div><div><label>&nbsp;</label><button id="createRoom">Create room</button></div></div>
+<div class="notice small">Already have a code? Join your friend's room below.</div>
+<div class="row"><div><label for="joinCode">Room code</label><input id="joinCode" maxlength="5" placeholder="ABCDE" autocapitalize="characters"></div><div><label>&nbsp;</label><button id="joinRoom" class="secondary">Join room</button></div></div>
+</div>
+</section>
+<section id="room" class="hidden">
+<div class="card">
+<div class="row"><div><span class="pill" id="roomStatus">WAITING ROOM</span><h2 style="margin-top:10px">Room <span class="bigcode" id="roomCode"></span></h2></div><div style="text-align:right"><span class="muted small">Players</span><h2 id="playerCount">0/15</h2></div></div>
+<p class="muted small">Share this code with your friends. Each person joins on their own phone.</p>
+<div class="players" id="players"></div>
+<div id="hostControls" class="stack" style="margin-top:16px">
+<button id="startGame">Start game</button>
+<p class="muted small">Host: upload one screenshot per round. Only share reposts your friends have agreed to use. Don't post private content publicly.</p>
+</div>
+<button id="leaveRoom" class="ghost" style="width:100%;margin-top:12px">Leave room</button>
+</div>
+<div id="gameArea" class="card hidden">
+<div class="row"><div><span class="pill" id="roundLabel">ROUND 1</span></div><div style="text-align:right"><span class="muted small" id="phaseLabel">VOTING</span></div></div>
+<div id="hostUpload" class="stack" style="margin-top:14px">
+<h2>Upload the mystery repost</h2>
+<input id="repostFile" type="file" accept="image/*">
+<input id="repostCaption" maxlength="100" placeholder="Optional caption / clue">
+<button id="publishRepost">Show this repost</button>
+<p class="muted small">Use a screenshot saved by the person who reposted it, with their permission. The app does not access TikTok accounts or fetch reposts automatically.</p>
+</div>
+<div id="repostView" class="hidden" style="margin-top:16px">
+<div class="repost"><img id="repostImage" alt="Mystery TikTok repost"><div class="caption" id="repostText"></div></div>
+<h2 style="margin-top:18px">Who reposted this?</h2>
+<div id="voteChoices" class="choices"></div>
+<p id="voteMessage" class="muted small"></p>
+<button id="submitVote" style="width:100%;margin-top:12px" disabled>Lock in my guess</button>
+</div>
+<div id="revealArea" class="hidden" style="margin-top:18px">
+<h2>THE ANSWER IS…</h2><div class="notice" id="answerBox"></div>
+<div id="roundResults"></div>
+<button id="nextRound" style="width:100%;margin-top:14px">Next round</button>
+</div>
+<div id="finishedArea" class="hidden" style="margin-top:18px">
+<h2>🏆 Final leaderboard</h2><div id="finalScores"></div>
+<button id="backHome" class="secondary" style="width:100%;margin-top:14px">Back to home</button>
+</div>
+</div>
+</section>
+<div id="toast" class="footer" aria-live="polite"></div>
+<div class="footer">Made for 2–15 friends · Free to play · No TikTok login</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,set,get,update,onValue,runTransaction,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const MIN_PLAYERS=2, MAX_PLAYERS=15, TOTAL_ROUNDS=5, MAX_IMAGE_BYTES=1.5*1024*1024;
+const CODE_CHARS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const $=id=>document.getElementById(id);
+let db,uid,roomId,roomData,unsubscribe=null,selectedVote="",isHost=false,config;
+let revealing=false;
+let shownImage=null,loadingImage=null,imageRetries=0;
+const say=(m,bad=false)=>{$("toast").textContent=m;$("toast").className="footer "+(bad?"error":"success")};
+const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
+const clean=s=>String(s||"").trim().replace(/[.#$/[\]]/g,"").slice(0,18);
+function loadConfig(){try{return JSON.parse(localStorage.getItem("gwr_config")||"null")}catch{return null}}
+const roomRef=(code=roomId)=>ref(db,"rooms/"+code);
+function playersList(){return Object.entries(roomData?.players||{}).map(([id,p])=>({id,...p,score:p.score||0}))}
+function orderedScores(){return playersList().sort((a,b)=>(b.score-a.score)||String(a.name).localeCompare(String(b.name)))}
+function rankedScores(){let rank=0,prev=null;return orderedScores().map((p,i)=>{if(p.score!==prev){rank=i+1;prev=p.score}return{...p,rank}})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function makeRoomCode(){const b=new Uint32Array(5);crypto.getRandomValues(b);return Array.from(b,n=>CODE_CHARS[n%CODE_CHARS.length]).join("")}
+function drawPlayers(){
+ const ps=playersList();
+ $("players").innerHTML=ps.map(p=>`<div class="player"><b>${escapeHtml(p.name)}${p.id===roomData.hostId?" 👑":""}</b><span>${p.id===uid?"You":"Joined"} · ${p.score} pts</span></div>`).join("");
+ $("playerCount").textContent=`${ps.length}/${roomData.maxPlayers}`;
+ $("hostControls").classList.toggle("hidden",!isHost||roomData.phase!=="lobby");
+ $("roomStatus").textContent=roomData.phase==="lobby"?"WAITING ROOM":roomData.phase==="finished"?"GAME OVER":"GAME IN PROGRESS";
+}
+function renderGame(){
+ const phase=roomData.phase, r=roomData.roundIndex, round=roomData.rounds?.[r];
+ show("gameArea",phase!=="lobby");
+ show("hostUpload",isHost&&phase==="upload");
+ show("repostView",phase==="voting"&&!!round);
+ show("revealArea",phase==="reveal"&&!!round);
+ show("finishedArea",phase==="finished");
+ if(phase==="finished")$("finalScores").innerHTML=rankedScores().map(p=>`<div class="scoreline"><span>${p.rank}. ${escapeHtml(p.name)}</span><b>${p.score} pts</b></div>`).join("");
+ if(!round)return;
+ $("roundLabel").textContent=`ROUND ${r+1} OF ${roomData.totalRounds}`;
+ $("phaseLabel").textContent=phase.toUpperCase();
+ if(phase==="voting")renderVoting(r,round);
+ if(phase==="reveal")renderReveal(round);
+}
+function renderVoting(r,round){
+ loadRoundImage(r);
+ $("repostText").textContent=round.caption||"A mystery repost…";
+ const others=playersList().filter(p=>p.id!==uid);
+ if(!others.some(p=>p.id===selectedVote))selectedVote="";
+ const voted=!!round.votes?.[uid];
+ $("voteChoices").innerHTML=others.map(p=>`<button class="choice ${selectedVote===p.id?"selected":""}" data-vote="${p.id}">${escapeHtml(p.name)}</button>`).join("");
+ $("voteChoices").querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click",()=>{if(voted)return;selectedVote=b.dataset.vote;renderGame()}));
+ const waiting=playersList().filter(p=>!round.votes?.[p.id]).length;
+ $("voteMessage").textContent=voted?(waiting?`Your vote is locked. Waiting for ${waiting} more ${waiting===1?"friend":"friends"}…`:"All votes are in…"):"Choose the friend you think reposted it.";
+ $("submitVote").disabled=voted||!selectedVote;
+ $("submitVote").textContent=voted?"Vote submitted":"Lock in my guess";
+}
+function renderReveal(round){
+ const answer=roomData.players?.[round.answerId];
+ $("answerBox").innerHTML=`<b>${escapeHtml(answer?.name||"Someone who left")}</b> reposted it.`;
+ $("roundResults").innerHTML=playersList().map(p=>{
+  const vote=round.votes?.[p.id];
+  const result=!vote?"<b>Did not vote</b>":vote===round.answerId?'<b class="success">+1 point ✓</b>':"<b>No point</b>";
+  return `<div class="scoreline"><span>${escapeHtml(p.name)}</span>${result}</div>`;
+ }).join("");
+ $("nextRound").textContent=roomData.roundIndex+1>=roomData.totalRounds?"Show final results":"Next round";
+ $("nextRound").disabled=!isHost;
+}
+async function loadRoundImage(r){
+ if(!roomId)return;
+ const key=`${roomId}/${r}`;
+ if(shownImage===key||loadingImage===key)return;
+ loadingImage=key;
+ $("repostImage").removeAttribute("src");
+ try{
+  const snap=await get(ref(db,`roomImages/${key}`));
+  if(snap.exists()){shownImage=key;imageRetries=0;$("repostImage").src=snap.val()}
+ }catch(e){say("Couldn't load the repost. Retrying…",true)}
+ finally{loadingImage=null}
+ if(shownImage!==key&&roomData?.phase==="voting"&&imageRetries++<5)setTimeout(()=>{if(roomData)renderGame()},1500);
+}
+async function maybeReveal(){
+ if(!isHost||revealing||!roomData||roomData.phase!=="voting")return;
+ const r=roomData.roundIndex, round=roomData.rounds?.[r], ps=playersList();
+ if(!round||!ps.length||!ps.every(p=>round.votes?.[p.id]))return;
+ revealing=true;
+ try{
+  await runTransaction(roomRef(),room=>{
+   const rd=room?.rounds?.[r], players=room?.players||{}, ids=Object.keys(players);
+   if(!rd||room.phase!=="voting"||room.roundIndex!==r||!ids.length)return;
+   const votes=rd.votes||{};
+   if(!ids.every(id=>votes[id]))return;
+   room.phase="reveal";
+   for(const [pid,vote] of Object.entries(votes))
+    if(vote===rd.answerId&&players[pid])players[pid].score=(players[pid].score||0)+1;
+   return room;
+  });
+ }catch(e){say(e.message,true)}
+ finally{revealing=false}
+}
+function escapeRoom(){
+ if(unsubscribe)unsubscribe();unsubscribe=null;
+ roomId=null;roomData=null;isHost=false;selectedVote="";shownImage=null;loadingImage=null;
+ show("room",false);show("home",true);
+}
+async function connect(c){
+ config=c;localStorage.setItem("gwr_config",JSON.stringify(c));
+ const app=initializeApp(c);db=getDatabase(app);const auth=getAuth(app);
+ await signInAnonymously(auth);uid=auth.currentUser.uid;
+ show("setupNotice",false);show("home",true);say("Connected! Create a room or join with a code.");
+}
+$("saveConfig").onclick=async()=>{
+ const c={apiKey:$("apiKey").value.trim(),authDomain:$("authDomain").value.trim(),databaseURL:$("databaseURL").value.trim(),projectId:$("projectId").value.trim(),appId:$("appId").value.trim()};
+ if(Object.values(c).some(v=>!v)){say("Please fill in all Firebase settings.",true);return}
+ try{await connect(c)}catch(e){say("Connection failed: "+e.message,true)}
+};
+config=loadConfig();
+if(config){try{await connect(config)}catch(e){localStorage.removeItem("gwr_config");say("Saved Firebase settings didn't connect. Please reconnect.",true)}}
+$("createRoom").onclick=async()=>{
+ const name=clean($("playerName").value);
+ if(!name)return say("Enter your nickname first.",true);
+ const max=Number($("maxPlayers").value);
+ if(!Number.isInteger(max)||max<MIN_PLAYERS||max>MAX_PLAYERS)return say(`Rooms hold ${MIN_PLAYERS} to ${MAX_PLAYERS} players.`,true);
+ try{
+  let code=null;
+  for(let attempt=0;attempt<10&&!code;attempt++){
+   const candidate=makeRoomCode();
+   const res=await runTransaction(roomRef(candidate),current=>current===null?{hostId:uid,maxPlayers:max,phase:"lobby",roundIndex:0,totalRounds:TOTAL_ROUNDS,players:{[uid]:{name,score:0}}}:undefined);
+   if(res.committed)code=candidate;
+  }
+  if(!code)return say("Couldn't create a room right now. Please try again.",true);
+  await enterRoom(code);
+ }catch(e){say(e.message,true)}
+};
+$("joinRoom").onclick=async()=>{
+ const name=clean($("playerName").value), code=$("joinCode").value.trim().toUpperCase();
+ if(!name)return say("Enter your nickname first.",true);
+ if(!/^[A-Z0-9]{5}$/.test(code))return say("Enter the 5-character room code.",true);
+ let outcome="";
+ try{
+  const res=await runTransaction(roomRef(code),room=>{
+   if(room===null)return room;
+   if(room.players?.[uid]){outcome="rejoin";return}
+   if(room.phase!=="lobby"){outcome="started";return}
+   const players=room.players||{};
+   if(Object.keys(players).length>=room.maxPlayers){outcome="full";return}
+   players[uid]={name,score:0};room.players=players;outcome="joined";
+   return room;
+  });
+  if(!res.snapshot.exists())return say("Room not found. Check the code.",true);
+  if(outcome==="started")return say("This game has already started.",true);
+  if(outcome==="full")return say("This room is full.",true);
+  if(outcome!=="joined"&&outcome!=="rejoin")return say("Couldn't join. Please try again.",true);
+  await enterRoom(code);
+ }catch(e){say(e.message,true)}
+};
+async function enterRoom(code){
+ roomId=code;shownImage=null;loadingImage=null;imageRetries=0;
+ show("home",false);show("room",true);$("roomCode").textContent=code;
+ isHost=false;selectedVote="";
+ if(unsubscribe)unsubscribe();
+ unsubscribe=onValue(roomRef(code),snap=>{
+  if(!snap.exists()){say("This room no longer exists.",true);return escapeRoom()}
+  roomData=snap.val();isHost=roomData.hostId===uid;
+  drawPlayers();renderGame();
+  if(isHost)maybeReveal();
+ });
+}
+$("startGame").onclick=async()=>{
+ if(!isHost)return;
+ try{
+  let problem="";
+  const res=await runTransaction(roomRef(),room=>{
+   if(!room||room.hostId!==uid)return;
+   if(room.phase!=="lobby"){problem="started";return}
+   if(Object.keys(room.players||{}).length<MIN_PLAYERS){problem="few";return}
+   room.phase="upload";room.roundIndex=0;room.totalRounds=TOTAL_ROUNDS;delete room.rounds;
+   return room;
+  });
+  if(problem==="few")say(`You need at least ${MIN_PLAYERS} players to start.`,true);
+  else if(problem==="started")say("The game has already started.",true);
+  else if(!res.committed)say("Couldn't start. Please try again.",true);
+ }catch(e){say(e.message,true)}
+};
+$("publishRepost").onclick=()=>{
+ const file=$("repostFile").files[0];
+ if(!file)return say("Choose a screenshot first.",true);
+ if(!String(file.type).startsWith("image/"))return say("That file isn't an image.",true);
+ if(file.size>MAX_IMAGE_BYTES)return say("Image must be under 1.5 MB. Resize or compress it first.",true);
+ const r=roomData.roundIndex, caption=$("repostCaption").value.trim().slice(0,100);
+ const reader=new FileReader();
+ $("publishRepost").disabled=true;
+ const done=()=>{$("publishRepost").disabled=false};
+ reader.onerror=()=>{done();say("Couldn't read that image. Try another.",true)};
+ reader.onload=async()=>{
+  try{
+   await set(ref(db,`roomImages/${roomId}/${r}`),reader.result);
+   const res=await runTransaction(roomRef(),room=>{
+    if(!room||room.hostId!==uid||room.phase!=="upload"||room.roundIndex!==r)return;
+    const ids=Object.keys(room.players||{});
+    if(!ids.length)return;
+    room.rounds=room.rounds||{};
+    room.rounds[r]={caption,answerId:ids[Math.floor(Math.random()*ids.length)],votes:{}};
+    room.phase="voting";
+    return room;
+   });
+   if(res.committed){$("repostFile").value="";$("repostCaption").value="";say("Repost is live. Everyone can vote now.")}
+   else say("The round has already changed.",true);
+  }catch(e){say(e.message,true)}
+  finally{done()}
+ };
+ reader.readAsDataURL(file);
+};
+$("submitVote").onclick=async()=>{
+ if(!selectedVote||!roomData||roomData.phase!=="voting")return;
+ if(!playersList().some(p=>p.id===selectedVote)){selectedVote="";renderGame();return say("That friend left the room. Pick someone else.",true)}
+ const r=roomData.roundIndex, choice=selectedVote;
+ $("submitVote").disabled=true;
+ try{
+  await runTransaction(ref(db,`rooms/${roomId}/rounds/${r}/votes/${uid}`),current=>current||choice);
+  selectedVote="";
+ }catch(e){say(e.message,true);renderGame()}
+};
+$("nextRound").onclick=async()=>{
+ if(!isHost)return;
+ $("nextRound").disabled=true;
+ const code=roomId;let finished=false;
+ try{
+  const res=await runTransaction(roomRef(code),room=>{
+   finished=false;
+   if(!room||room.phase!=="reveal")return;
+   if(room.roundIndex+1>=room.totalRounds){room.phase="finished";finished=true}
+   else{room.phase="upload";room.roundIndex+=1}
+   return room;
+  });
+  if(!res.committed)$("nextRound").disabled=false;
+  else if(finished)await remove(ref(db,`roomImages/${code}`)).catch(()=>{});
+ }catch(e){say(e.message,true);$("nextRound").disabled=false}
+};
+$("leaveRoom").onclick=async()=>{
+ if(roomId){try{await remove(ref(db,`rooms/${roomId}/players/${uid}`))}catch{}}
+ escapeRoom();
+};
+$("backHome").onclick=()=>escapeRoom();
+</script>
+</body></html>
