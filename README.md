@@ -1,18 +1,26 @@
-# GUESS WHO REPOSTED THAT? — SETUP GUIDE
+# WHO REPOSTED? — SETUP GUIDE
 
 A mobile-friendly web game for **2–15 players** in one room. It uses Firebase Realtime Database and anonymous Firebase Authentication for live rooms. The game itself has no subscription or paid feature. Firebase offers a no-cost Spark plan, but usage limits and regional availability are controlled by Google.
 
 ## Important privacy note
 
-The app does **not** connect to TikTok, read anyone's account, or fetch reposts. The host manually uploads a screenshot that the group has permission to use. Keep the game private and only use screenshots friends agree to share.
+The app currently does **not** connect to TikTok or read anyone's repost history. The host supplies a public TikTok video URL for each round, and the game attempts to display the embedded video. Only use videos the people involved have agreed to include.
 
-## TikTok tutorial: add a repost to a round
+## TikTok tutorial: add a video to a round
 
-1. Ask the friend who reposted the video for permission to use it.
-2. Have them send the host a screenshot of the repost from their phone. Crop out their username, profile photo, notifications, and anything private so the answer stays a mystery.
-3. When the host starts a round, choose the screenshot under **Upload the mystery repost**. Add an optional clue and tap **Show this repost**. Images must be under 1.5 MB.
+1. Ask the friend who reposted the video for permission to include it.
+2. Have them copy the full TikTok video URL and send it to the host.
+3. The host pastes the URL under **Add the mystery TikTok** and taps **Show this video**.
+4. The game embeds the video when TikTok allows that video to be embedded. Private, deleted, age-restricted, or otherwise unavailable videos may not play.
 
-There is no TikTok account linking, login, profile-link import, or automatic repost access. Keep the room private and use only screenshots everyone involved is comfortable sharing.
+This is a manual video-link flow, not verified repost detection. A player could submit any video, so the game cannot currently prove that the selected player reposted it.
+
+
+## TikTok Login and repost-history research
+
+TikTok Login Kit can authenticate a player and, with the appropriate approved scopes, provide basic profile information or access to the player's public videos. Ordinary Login Kit permissions do **not** expose the player's repost history. TikTok's reposted-videos endpoint belongs to the restricted Research API and is not a general-purpose feature for a friend-group game. Therefore, adding a normal TikTok login would not verify who reposted a video or automatically import reposts.
+
+A real Login Kit integration also requires a registered TikTok developer app, an HTTPS redirect URI, and a secure server-side OAuth code exchange. The TikTok client secret and user tokens must never be placed in this public GitHub Pages frontend. Do not paste secrets into the repository or chat.
 
 ## 1. Create a free Firebase project
 
@@ -44,7 +52,7 @@ For a private friend-group prototype, use these rules:
 }
 ```
 
-The `roomImages` block is required. Round screenshots are stored there, separate from the room, so phones don't re-download every screenshot on each update.
+
 
 **Security warning:** These rules are intentionally simple for a small private prototype, not production-grade security. Anyone authenticated who knows a room code can potentially read or modify that room. Do not put sensitive or private content in it. Add stricter validation and room access controls before public deployment.
 
@@ -66,14 +74,14 @@ The `roomImages` block is required. Round screenshots are stored there, separate
 
 ## Gameplay
 
-- The host uploads a repost screenshot each round (maximum 1.5 MB).
+- The host adds a TikTok video URL each round.
 - The app randomly chooses a player as the answer for that round.
 - Everyone votes on their own phone.
 - Once all players have voted, the answer is revealed.
 - Correct guesses earn 1 point. There are five rounds, then a final leaderboard.
 - Once every player has voted, the host's phone reveals the answer and awards points, so each round is scored exactly once.
 - If a player leaves mid-round, the round continues without them.
-- When the game ends, the round pictures are deleted automatically, so storage stays small. Each finished room keeps only its scores.
+- TikTok embeds depend on TikTok availability and embed permissions.
 - Players with the same score share a rank on the leaderboard (1, 1, 3, ...).
 
 ## Current MVP limitations
