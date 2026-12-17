@@ -24,10 +24,7 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <details class="card tutorial">
 <summary>How to use a TikTok repost in the game</summary>
 <ol class="muted small">
-<li>Ask the friend who reposted the video for permission to use it. The game does not connect to TikTok or import reposts or profile links.</li>
-<li>Have them send the host a screenshot of the repost from their phone. Crop out their username, profile photo, notifications, and anything private so the answer stays a mystery.</li>
-<li>When the host starts a round, choose that screenshot under <b>Upload the mystery repost</b>. Add an optional clue, then tap <b>Show this repost</b>.</li>
-<li>Keep the room private and use only screenshots everyone involved is comfortable sharing. Images must be under 1.5 MB.</li>
+<li>Ask the friend who reposted the TikTok to copy its video link and give it to the host, with permission.</li><li>The host pastes the link under Add the mystery TikTok. The game embeds the actual video.</li><li>Only public videos that TikTok permits to be embedded may play. The game cannot automatically read repost history.</li>
 </ol>
 </details>
 <section id="setupNotice" class="card hidden">
@@ -59,21 +56,17 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <div class="players" id="players"></div>
 <div id="hostControls" class="stack" style="margin-top:16px">
 <button id="startGame">Start game</button>
-<p class="muted small">Host: upload one screenshot per round. Only share reposts your friends have agreed to use. Don't post private content publicly.</p>
+<p class="muted small">Host: add one TikTok video link per round. Only use reposts your friends agreed to include.</p>
 </div>
 <button id="leaveRoom" class="ghost" style="width:100%;margin-top:12px">Leave room</button>
 </div>
 <div id="gameArea" class="card hidden">
 <div class="row"><div><span class="pill" id="roundLabel">ROUND 1</span></div><div style="text-align:right"><span class="muted small" id="phaseLabel">VOTING</span></div></div>
 <div id="hostUpload" class="stack" style="margin-top:14px">
-<h2>Upload the mystery repost</h2>
-<input id="repostFile" type="file" accept="image/*">
-<input id="repostCaption" maxlength="100" placeholder="Optional caption / clue">
-<button id="publishRepost">Show this repost</button>
-<p class="muted small">Use a screenshot saved by the person who reposted it, with their permission. The app does not access TikTok accounts or fetch reposts automatically.</p>
+<h2>Add the mystery TikTok</h2><input id="tiktokUrl" type="url" inputmode="url" placeholder="Paste TikTok video link here"><input id="repostCaption" maxlength="100" placeholder="Optional caption / clue"><button id="publishRepost">Show this video</button><p class="muted small">Paste a public TikTok video link. The game embeds the video but cannot fetch anyone's repost history automatically.</p>
 </div>
 <div id="repostView" class="hidden" style="margin-top:16px">
-<div class="repost"><img id="repostImage" alt="Mystery TikTok repost"><div class="caption" id="repostText"></div></div>
+<div class="repost"><iframe id="tiktokPlayer" title="Mystery TikTok video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:block;width:100%;aspect-ratio:9/16;max-height: min(720px,75vh);border:0;background:#08070d"></iframe><div class="caption" id="repostText"></div></div>
 <h2 style="margin-top:18px">Who reposted this?</h2>
 <div id="voteChoices" class="choices"></div>
 <p id="voteMessage" class="muted small"></p>
@@ -97,12 +90,12 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,get,update,onValue,runTransaction,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const MIN_PLAYERS=2, MAX_PLAYERS=15, TOTAL_ROUNDS=5, MAX_IMAGE_BYTES=1.5*1024*1024;
+const MIN_PLAYERS=2, MAX_PLAYERS=15, TOTAL_ROUNDS=5;
 const CODE_CHARS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const $=id=>document.getElementById(id);
 let db,uid,roomId,roomData,unsubscribe=null,selectedVote="",isHost=false,config;
 let revealing=false;
-let shownImage=null,loadingImage=null,imageRetries=0;
+
 const say=(m,bad=false)=>{$("toast").textContent=m;$("toast").className="footer "+(bad?"error":"success")};
 const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
 const clean=s=>String(s||"").trim().replace(/[.#$/[\]]/g,"").slice(0,18);
@@ -135,7 +128,8 @@ function renderGame(){
  if(phase==="reveal")renderReveal(round);
 }
 function renderVoting(r,round){
- loadRoundImage(r);
+ const videoId=round.videoId;
+ $("tiktokPlayer").src=videoId?("https://www.tiktok.com/player/v1/"+encodeURIComponent(videoId)+"?autoplay=0&description=0&music_info=0"):"";
  $("repostText").textContent=round.caption||"A mystery repost…";
  const others=playersList().filter(p=>p.id!==uid);
  if(!others.some(p=>p.id===selectedVote))selectedVote="";
@@ -158,19 +152,6 @@ function renderReveal(round){
  $("nextRound").textContent=roomData.roundIndex+1>=roomData.totalRounds?"Show final results":"Next round";
  $("nextRound").disabled=!isHost;
 }
-async function loadRoundImage(r){
- if(!roomId)return;
- const key=`${roomId}/${r}`;
- if(shownImage===key||loadingImage===key)return;
- loadingImage=key;
- $("repostImage").removeAttribute("src");
- try{
-  const snap=await get(ref(db,`roomImages/${key}`));
-  if(snap.exists()){shownImage=key;imageRetries=0;$("repostImage").src=snap.val()}
- }catch(e){say("Couldn't load the repost. Retrying…",true)}
- finally{loadingImage=null}
- if(shownImage!==key&&roomData?.phase==="voting"&&imageRetries++<5)setTimeout(()=>{if(roomData)renderGame()},1500);
-}
 async function maybeReveal(){
  if(!isHost||revealing||!roomData||roomData.phase!=="voting")return;
  const r=roomData.roundIndex, round=roomData.rounds?.[r], ps=playersList();
@@ -192,7 +173,7 @@ async function maybeReveal(){
 }
 function escapeRoom(){
  if(unsubscribe)unsubscribe();unsubscribe=null;
- roomId=null;roomData=null;isHost=false;selectedVote="";shownImage=null;loadingImage=null;
+ roomId=null;roomData=null;isHost=false;selectedVote="";$("tiktokPlayer").src="";
  show("room",false);show("home",true);
 }
 async function connect(c){
@@ -247,7 +228,7 @@ $("joinRoom").onclick=async()=>{
  }catch(e){say(e.message,true)}
 };
 async function enterRoom(code){
- roomId=code;shownImage=null;loadingImage=null;imageRetries=0;
+ roomId=code;$("tiktokPlayer").src="";
  show("home",false);show("room",true);$("roomCode").textContent=code;
  isHost=false;selectedVote="";
  if(unsubscribe)unsubscribe();
@@ -274,34 +255,17 @@ $("startGame").onclick=async()=>{
   else if(!res.committed)say("Couldn't start. Please try again.",true);
  }catch(e){say(e.message,true)}
 };
-$("publishRepost").onclick=()=>{
- const file=$("repostFile").files[0];
- if(!file)return say("Choose a screenshot first.",true);
- if(!String(file.type).startsWith("image/"))return say("That file isn't an image.",true);
- if(file.size>MAX_IMAGE_BYTES)return say("Image must be under 1.5 MB. Resize or compress it first.",true);
- const r=roomData.roundIndex, caption=$("repostCaption").value.trim().slice(0,100);
- const reader=new FileReader();
- $("publishRepost").disabled=true;
- const done=()=>{$("publishRepost").disabled=false};
- reader.onerror=()=>{done();say("Couldn't read that image. Try another.",true)};
- reader.onload=async()=>{
-  try{
-   await set(ref(db,`roomImages/${roomId}/${r}`),reader.result);
-   const res=await runTransaction(roomRef(),room=>{
-    if(!room||room.hostId!==uid||room.phase!=="upload"||room.roundIndex!==r)return;
-    const ids=Object.keys(room.players||{});
-    if(!ids.length)return;
-    room.rounds=room.rounds||{};
-    room.rounds[r]={caption,answerId:ids[Math.floor(Math.random()*ids.length)],votes:{}};
-    room.phase="voting";
-    return room;
-   });
-   if(res.committed){$("repostFile").value="";$("repostCaption").value="";say("Repost is live. Everyone can vote now.")}
-   else say("The round has already changed.",true);
-  }catch(e){say(e.message,true)}
-  finally{done()}
- };
- reader.readAsDataURL(file);
+function extractTikTokVideoId(value){
+ try{const u=new URL(value);if(!/(^|\\.)tiktok\\.com$/i.test(u.hostname))return null;const m=u.pathname.match(/\\/video\\/(\\d+)/);return m?m[1]:null}catch{return null}
+}
+$("publishRepost").onclick=async()=>{
+ const url=$("tiktokUrl").value.trim(),videoId=extractTikTokVideoId(url);
+ if(!videoId)return say("Use a full TikTok video URL containing /video/VIDEO_ID. Short links may not work.",true);
+ const r=roomData.roundIndex,caption=$("repostCaption").value.trim().slice(0,100);$("publishRepost").disabled=true;
+ try{
+  const res=await runTransaction(roomRef(),room=>{if(!room||room.hostId!==uid||room.phase!=="upload"||room.roundIndex!==r)return;const ids=Object.keys(room.players||{});if(!ids.length)return;room.rounds=room.rounds||{};room.rounds[r]={caption,videoId,answerId:ids[Math.floor(Math.random()*ids.length)],votes:{}};room.phase="voting";return room});
+  if(res.committed){$("tiktokUrl").value="";$("repostCaption").value="";say("TikTok video is live. Everyone can watch and vote!")}else say("The round has already changed.",true);
+ }catch(e){say(e.message,true)}finally{$("publishRepost").disabled=false}
 };
 $("submitVote").onclick=async()=>{
  if(!selectedVote||!roomData||roomData.phase!=="voting")return;
@@ -326,7 +290,7 @@ $("nextRound").onclick=async()=>{
    return room;
   });
   if(!res.committed)$("nextRound").disabled=false;
-  else if(finished)await remove(ref(db,`roomImages/${code}`)).catch(()=>{});
+  
  }catch(e){say(e.message,true);$("nextRound").disabled=false}
 };
 $("leaveRoom").onclick=async()=>{
