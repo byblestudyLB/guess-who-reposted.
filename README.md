@@ -6,6 +6,14 @@ A mobile-friendly web game for **2–15 players** in one room. It uses Firebase 
 
 The app does **not** connect to TikTok, read anyone's account, or fetch reposts. The host manually uploads a screenshot that the group has permission to use. Keep the game private and only use screenshots friends agree to share.
 
+## TikTok tutorial: add a repost to a round
+
+1. Ask the friend who reposted the video for permission to use it.
+2. Have them send the host a screenshot of the repost from their phone. Crop out their username, profile photo, notifications, and anything private so the answer stays a mystery.
+3. When the host starts a round, choose the screenshot under **Upload the mystery repost**. Add an optional clue and tap **Show this repost**. Images must be under 1.5 MB.
+
+There is no TikTok account linking, login, profile-link import, or automatic repost access. Keep the room private and use only screenshots everyone involved is comfortable sharing.
+
 ## 1. Create a free Firebase project
 
 1. Open https://console.firebase.google.com/ and create a project.

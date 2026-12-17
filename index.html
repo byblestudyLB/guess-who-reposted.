@@ -15,11 +15,21 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 .notice{background:#29213e;border:1px solid #594b78;padding:12px 14px;border-radius:13px;color:#e7ddff}.error{color:var(--red)}.success{color:var(--green)}
 .repost{background:#08070d;border-radius:18px;overflow:hidden;border:1px solid #403653}.repost img{display:block;width:100%;max-height:min(480px,50vh);min-height:120px;object-fit:contain;background:#08070d}.repost .caption{padding:13px;color:#e8e0f6}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{background:#2b2441;border:1px solid #51466e;color:white;text-align:left}.choice.selected{border-color:var(--pink);background:#493052}.scoreline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.scoreline:last-child{border:0}.bigcode{font-size:2rem;letter-spacing:.18em;font-weight:900;color:#e9d5ff}.footer{text-align:center;color:#827995;font-size:.78rem;margin-top:22px}
 .player b,.choice,.scoreline span{overflow-wrap:anywhere}
+.tutorial summary{color:#e9d5ff;font-weight:800;cursor:pointer}.tutorial summary:focus-visible{outline:2px solid var(--pink);outline-offset:4px;border-radius:4px}.tutorial ol{padding-left:22px;margin:14px 0 0}.tutorial li{padding:0 0 10px 4px}.tutorial li:last-child{padding-bottom:0}
 @media(min-width:600px){main{padding-top:32px}.card{padding:24px}.choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body><main>
 <header class="brand"><div class="eyebrow">THE FRIEND GROUP EDITION</div><h1>WHO REPOSTED<br>THAT? 👀</h1><p>One repost. Up to fifteen suspects. Absolutely no trust.</p></header>
+<details class="card tutorial">
+<summary>How to use a TikTok repost in the game</summary>
+<ol class="muted small">
+<li>Ask the friend who reposted the video for permission to use it. The game does not connect to TikTok or import reposts or profile links.</li>
+<li>Have them send the host a screenshot of the repost from their phone. Crop out their username, profile photo, notifications, and anything private so the answer stays a mystery.</li>
+<li>When the host starts a round, choose that screenshot under <b>Upload the mystery repost</b>. Add an optional clue, then tap <b>Show this repost</b>.</li>
+<li>Keep the room private and use only screenshots everyone involved is comfortable sharing. Images must be under 1.5 MB.</li>
+</ol>
+</details>
 <section id="setupNotice" class="card">
 <h2>First, connect your free game database</h2>
 <p class="muted small">This game uses Firebase's free tier for live rooms across everyone's phones. Add your Firebase web-app settings below once, then host it on GitHub Pages or another static host.</p>
