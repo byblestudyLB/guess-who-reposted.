@@ -30,7 +30,7 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <li>Keep the room private and use only screenshots everyone involved is comfortable sharing. Images must be under 1.5 MB.</li>
 </ol>
 </details>
-<section id="setupNotice" class="card">
+<section id="setupNotice" class="card hidden">
 <h2>First, connect your free game database</h2>
 <p class="muted small">This game uses Firebase's free tier for live rooms across everyone's phones. Add your Firebase web-app settings below once, then host it on GitHub Pages or another static host.</p>
 <div class="stack">
@@ -106,7 +106,7 @@ let shownImage=null,loadingImage=null,imageRetries=0;
 const say=(m,bad=false)=>{$("toast").textContent=m;$("toast").className="footer "+(bad?"error":"success")};
 const show=(id,on=true)=>$(id).classList.toggle("hidden",!on);
 const clean=s=>String(s||"").trim().replace(/[.#$/[\]]/g,"").slice(0,18);
-function loadConfig(){try{return JSON.parse(localStorage.getItem("gwr_config")||"null")}catch{return null}}
+function loadConfig(){try{return JSON.parse(localStorage.getItem("gwr_config")||"null")||{apiKey:"AIzaSyD7IUewOut4maBGmtRGBnvtLAUjb0RQYtU",authDomain:"guesswhoreposted.firebaseapp.com",databaseURL:"https://guesswhoreposted-default-rtdb.firebaseio.com",projectId:"guesswhoreposted",appId:"1:928268259677:web:e01745223dd1d1929558b4"}}catch{return{apiKey:"AIzaSyD7IUewOut4maBGmtRGBnvtLAUjb0RQYtU",authDomain:"guesswhoreposted.firebaseapp.com",databaseURL:"https://guesswhoreposted-default-rtdb.firebaseio.com",projectId:"guesswhoreposted",appId:"1:928268259677:web:e01745223dd1d1929558b4"}}}
 const roomRef=(code=roomId)=>ref(db,"rooms/"+code);
 function playersList(){return Object.entries(roomData?.players||{}).map(([id,p])=>({id,...p,score:p.score||0}))}
 function orderedScores(){return playersList().sort((a,b)=>(b.score-a.score)||String(a.name).localeCompare(String(b.name)))}
