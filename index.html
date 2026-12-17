@@ -207,7 +207,7 @@ $("saveConfig").onclick=async()=>{
  try{await connect(c)}catch(e){say("Connection failed: "+e.message,true)}
 };
 config=loadConfig();
-if(config){try{await connect(config)}catch(e){localStorage.removeItem("gwr_config");say("Saved Firebase settings didn't connect. Please reconnect.",true)}}
+if(config){try{await connect(config)}catch(e){localStorage.removeItem("gwr_config");say("Firebase connection error ("+(e.code||"unknown")+"): "+(e.message||"Check Firebase settings."),true);show("setupNotice",true)}}
 $("createRoom").onclick=async()=>{
  const name=clean($("playerName").value);
  if(!name)return say("Enter your nickname first.",true);
