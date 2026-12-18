@@ -21,6 +21,13 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 </head>
 <body><main>
 <header class="brand"><div class="eyebrow">THE FRIEND GROUP EDITION</div><h1>WHO REPOSTED? 👀</h1><p>One repost. Up to fifteen suspects. Absolutely no trust.</p></header>
+<section id="tiktokLogin" class="card">
+<h2>Connect your TikTok</h2>
+<p class="muted small">Optional sign-in to show your TikTok profile in the game. This does not give the game access to your repost history.</p>
+<button id="connectTikTok" style="width:100%">Continue with TikTok</button>
+<div id="tiktokProfile" class="notice hidden" style="margin-top:12px"></div>
+<p id="tiktokStatus" class="muted small" aria-live="polite" style="margin:10px 0 0">TikTok sign-in setup is not finished yet.</p>
+</section>
 <details class="card tutorial">
 <summary>How to use a TikTok repost in the game</summary>
 <ol class="muted small">
@@ -84,7 +91,7 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 </div>
 </section>
 <div id="toast" class="footer" aria-live="polite"></div>
-<div class="footer">Made for 2–15 friends · Free to play · No TikTok login<br><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></div>
+<div class="footer">Made for 2–15 friends · Free to play · Optional TikTok profile sign-in<br><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></div>
 </main>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -298,5 +305,61 @@ $("leaveRoom").onclick=async()=>{
  escapeRoom();
 };
 $("backHome").onclick=()=>escapeRoom();
+
+const TIKTOK_BACKEND_URL = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+const TIKTOK_SESSION_KEY = "gwr_tiktok_session";
+function showTikTokStatus(message, error=false) {
+  $("tiktokStatus").textContent=message;
+  $("tiktokStatus").className="small "+(error?"error":"muted");
+}
+function readTikTokSession() {
+  const match=location.hash.match(/(?:^|&)tiktok_session=([^&]+)/);
+  if(match) {
+    try { sessionStorage.setItem(TIKTOK_SESSION_KEY,decodeURIComponent(match[1])); }
+    catch {}
+    history.replaceState(null,"",location.pathname+location.search);
+  }
+  if(new URLSearchParams(location.search).has("tiktok_error")) {
+    showTikTokStatus("TikTok sign-in did not complete. Please try again.",true);
+    history.replaceState(null,"",location.pathname);
+  }
+}
+async function loadTikTokProfile() {
+  const token=sessionStorage.getItem(TIKTOK_SESSION_KEY);
+  if(!token)return;
+  if(TIKTOK_BACKEND_URL.includes("YOUR-WORKER-NAME")) {
+    showTikTokStatus("The secure TikTok backend still needs to be deployed.",true);
+    return;
+  }
+  try {
+    const response=await fetch(TIKTOK_BACKEND_URL+"/auth/me",{headers:{Authorization:"Bearer "+token}});
+    if(!response.ok)throw new Error("Session expired");
+    const profile=await response.json();
+    const name=String(profile.display_name||"TikTok user").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    $("tiktokProfile").textContent="Connected as @"+name;
+    $("tiktokProfile").classList.remove("hidden");
+    $("connectTikTok").textContent="Disconnect TikTok";
+    showTikTokStatus("TikTok profile connected. Repost history is not available to this app.");
+  } catch(e) {
+    sessionStorage.removeItem(TIKTOK_SESSION_KEY);
+    showTikTokStatus("TikTok session expired or backend is not ready. Please connect again.",true);
+  }
+}
+$("connectTikTok").onclick=()=>{
+  if(sessionStorage.getItem(TIKTOK_SESSION_KEY)) {
+    sessionStorage.removeItem(TIKTOK_SESSION_KEY);
+    $("tiktokProfile").classList.add("hidden");
+    $("connectTikTok").textContent="Continue with TikTok";
+    showTikTokStatus("TikTok profile disconnected from this browser.");
+    return;
+  }
+  if(TIKTOK_BACKEND_URL.includes("YOUR-WORKER-NAME")) {
+    showTikTokStatus("Login button added, but the secure backend must be deployed and configured before sign-in can work.",true);
+    return;
+  }
+  location.href=TIKTOK_BACKEND_URL+"/auth/tiktok";
+};
+readTikTokSession();
+loadTikTokProfile();
 </script>
 </body></html>
