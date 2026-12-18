@@ -200,8 +200,11 @@ function drawPlayers(){
  $("hostControls").classList.toggle("hidden",!isHost||roomData.phase!=="lobby");
  $("submissionPanel").classList.toggle("hidden",roomData.phase!=="lobby");
  const mine=Object.values(roomData.submissions?.[uid]||{});
- $("submissionStatus").textContent=mine.length?("You have submitted "+mine.length+" of 5 reposts."):"You have not submitted any reposts yet.";
+ const totalSubmissions=Object.values(roomData.submissions||{}).reduce((sum,items)=>sum+Object.keys(items||{}).length,0);
+ const submittingPlayers=Object.keys(roomData.submissions||{}).filter(id=>Object.keys(roomData.submissions[id]||{}).length>0).length;
+ $("submissionStatus").textContent="Your submissions: "+mine.length+"/5 · Room total: "+totalSubmissions+" · Players contributing: "+submittingPlayers;
  $("submitOwnRepost").disabled=roomData.phase!=="lobby"||mine.length>=5;
+ $("startGame").disabled=!isHost||roomData.phase!=="lobby"||totalSubmissions<5||submittingPlayers<2;
  $("roomStatus").textContent=roomData.phase==="lobby"?"WAITING ROOM":roomData.phase==="finished"?"GAME OVER":"GAME IN PROGRESS";
 }
 function renderGame(){
@@ -230,7 +233,7 @@ function renderVoting(r,round){
  const waiting=playersList().filter(p=>p.id!==round.answerId&&!round.votes?.[p.id]).length;
  $("voteMessage").textContent=isAnswer?"You submitted this repost, so you sit out this guess.":voted?(waiting?`Your vote is locked. Waiting for ${waiting} more ${waiting===1?"friend":"friends"}…`:"All votes are in…"):"Choose the friend you think reposted it.";
  $("submitVote").disabled=voted||!selectedVote;
- $("submitVote").textContent=voted?"Vote submitted":"Lock in my guess";
+ $("submitVote").textContent=isAnswer?"You are the answer":voted?"Vote submitted":"Lock in my guess";
 }
 function renderReveal(round){
  const answer=roomData.players?.[round.answerId];
