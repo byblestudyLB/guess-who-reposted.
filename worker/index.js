@@ -53,7 +53,7 @@ export default {
   if(request.method==="OPTIONS")return new Response(null,{headers:corsHeaders()});
   if(url.pathname==="/health")return json({ok:true,service:"Who Reposted TikTok OAuth"});
   if(url.pathname==="/auth/tiktok") {
-   if(!env.TIKTOK_CLIENT_KEY||!env.TIKTOK_REDIRECT_URI)return json({error:"Backend is not configured yet."},503);
+   if(!env.TIKTOK_CLIENT_KEY||!env.TIKTOK_CLIENT_SECRET||!env.TIKTOK_REDIRECT_URI||!env.SESSION_SECRET)return json({error:"Backend secrets and redirect URI are not fully configured."},503);
    const state=b64url(crypto.getRandomValues(new Uint8Array(32)));
    const auth=new URL("https://www.tiktok.com/v2/auth/authorize/");
    auth.searchParams.set("client_key",env.TIKTOK_CLIENT_KEY);
@@ -69,6 +69,7 @@ export default {
    const state=url.searchParams.get("state")||"";
    const code=url.searchParams.get("code");
    const clear=clearStateCookie();
+   if(!env.TIKTOK_CLIENT_KEY||!env.TIKTOK_CLIENT_SECRET||!env.TIKTOK_REDIRECT_URI||!env.SESSION_SECRET)return redirect(APP_ORIGIN+"/?tiktok_error=backend_not_configured",{"Set-Cookie":clear});
    if(!saved||!state||saved!==state||!code)return redirect(APP_ORIGIN+"/?tiktok_error=authorization_failed",{"Set-Cookie":clear});
    try {
     const tokenResponse=await fetch("https://open.tiktokapis.com/v2/oauth/token/",{
