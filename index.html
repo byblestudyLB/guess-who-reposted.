@@ -377,7 +377,7 @@ $("startGame").onclick=async()=>{
  }catch(e){say(e.message,true)}
 };
 function extractTikTokVideoId(value){
- try{const u=new URL(value);if(!/(^|\\.)tiktok\\.com$/i.test(u.hostname))return null;const m=u.pathname.match(/\\/video\\/(\\d+)/);return m?m[1]:null}catch{return null}
+ try{const u=new URL(value);if(!/(^|\.)tiktok\.com$/i.test(u.hostname))return null;const m=u.pathname.match(/\/video\/(\d+)/);return m?m[1]:null}catch{return null}
 }
 $("submitVote").onclick=async()=>{
  if(!selectedVote||!roomData||roomData.phase!=="voting")return;
