@@ -221,13 +221,14 @@ function renderVoting(function renderVoting(r,round){
  const videoId=round.videoId;
  $("tiktokPlayer").src=videoId?("https://www.tiktok.com/player/v1/"+encodeURIComponent(videoId)+"?autoplay=0&description=0&music_info=0"):"";
  $("repostText").textContent=round.caption||"A mystery repost…";
+ const isAnswer=round.answerId===uid;
  const others=playersList().filter(p=>p.id!==uid);
  if(!others.some(p=>p.id===selectedVote))selectedVote="";
- const voted=!!round.votes?.[uid];
- $("voteChoices").innerHTML=others.map(p=>`<button class="choice ${selectedVote===p.id?"selected":""}" data-vote="${p.id}">${escapeHtml(p.name)}</button>`).join("");
+ const voted=isAnswer||!!round.votes?.[uid];
+ $("voteChoices").innerHTML=isAnswer?"":others.map(p=>`<button class="choice ${selectedVote===p.id?"selected":""}" data-vote="${p.id}">${escapeHtml(p.name)}</button>`).join("");
  $("voteChoices").querySelectorAll("[data-vote]").forEach(b=>b.addEventListener("click",()=>{if(voted)return;selectedVote=b.dataset.vote;renderGame()}));
- const waiting=playersList().filter(p=>!round.votes?.[p.id]).length;
- $("voteMessage").textContent=voted?(waiting?`Your vote is locked. Waiting for ${waiting} more ${waiting===1?"friend":"friends"}…`:"All votes are in…"):"Choose the friend you think reposted it.";
+ const waiting=playersList().filter(p=>p.id!==round.answerId&&!round.votes?.[p.id]).length;
+ $("voteMessage").textContent=isAnswer?"You submitted this repost, so you sit out this guess.":voted?(waiting?`Your vote is locked. Waiting for ${waiting} more ${waiting===1?"friend":"friends"}…`:"All votes are in…"):"Choose the friend you think reposted it.";
  $("submitVote").disabled=voted||!selectedVote;
  $("submitVote").textContent=voted?"Vote submitted":"Lock in my guess";
 }
@@ -236,7 +237,7 @@ function renderReveal(round){
  $("answerBox").innerHTML=`<b>${escapeHtml(answer?.name||"Someone who left")}</b> reposted it.`;
  $("roundResults").innerHTML=playersList().map(p=>{
   const vote=round.votes?.[p.id];
-  const result=!vote?"<b>Did not vote</b>":vote===round.answerId?'<b class="success">+1 point ✓</b>':"<b>No point</b>";
+  const result=p.id===round.answerId?'<b class="muted">Submitted this repost</b>':!vote?"<b>Did not vote</b>":vote===round.answerId?'<b class="success">+1 point ✓</b>':"<b>No point</b>";
   return `<div class="scoreline"><span>${escapeHtml(p.name)}</span>${result}</div>`;
  }).join("");
  $("nextRound").textContent=roomData.roundIndex+1>=roomData.totalRounds?"Show final results":"Next round";
@@ -245,12 +246,15 @@ function renderReveal(round){
 async function maybeReveal(){
  if(!isHost||revealing||!roomData||roomData.phase!=="voting")return;
  const r=roomData.roundIndex, round=roomData.rounds?.[r], ps=playersList();
- if(!round||!ps.length||!ps.every(p=>round.votes?.[p.id]))return;
+ const eligible=ps.filter(p=>p.id!==round?.answerId);
+ if(!round||!eligible.length||!eligible.every(p=>round.votes?.[p.id]))return;
  revealing=true;
  try{
   await runTransaction(roomRef(),room=>{
-   const rd=room?.rounds?.[r], players=room?.players||{}, ids=Object.keys(players);
-   if(!rd||room.phase!=="voting"||room.roundIndex!==r||!ids.length)return;
+   const rd=room?.rounds?.[r], players=room?.players||{};
+   if(!rd||room.phase!=="voting"||room.roundIndex!==r)return;
+   const ids=Object.keys(players).filter(id=>id!==rd.answerId);
+   if(!ids.length)return;
    const votes=rd.votes||{};
    if(!ids.every(id=>votes[id]))return;
    room.phase="reveal";
@@ -358,6 +362,7 @@ $("startGame").onclick=async()=>{
     for(const item of Object.values(items||{}))
      if(item&&item.videoId&&room.players?.[ownerId])pool.push({videoId:String(item.videoId),caption:String(item.caption||"").slice(0,100),answerId:ownerId});
    if(pool.length<TOTAL_ROUNDS){problem="submissions";return}
+   if(new Set(pool.map(item=>item.answerId)).size<2){problem="owners";return}
    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
    room.rounds={};
    for(let i=0;i<TOTAL_ROUNDS;i++)room.rounds[i]={...pool[i],votes:{}};
@@ -366,6 +371,7 @@ $("startGame").onclick=async()=>{
   });
   if(problem==="few")say("You need at least two players.",true);
   else if(problem==="submissions")say("Five player-submitted reposts are required before starting.",true);
+  else if(problem==="owners")say("At least two different players must submit reposts.",true);
   else if(!res.committed)say("Couldn't start. Please try again.",true);
   else say("Five random reposts selected. Let the guessing begin!");
  }catch(e){say(e.message,true)}
