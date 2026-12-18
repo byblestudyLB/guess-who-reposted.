@@ -22,8 +22,11 @@
     <h2>Information stored by the game</h2>
     <p>The game uses Firebase Anonymous Authentication and Firebase Realtime Database. It stores the room code, the nickname you enter, anonymous user identifier, scores, votes, round state, optional captions, and TikTok video identifiers needed to operate multiplayer rooms.</p>
 
+    <h2>Optional TikTok sign-in</h2>
+    <p>If you choose Continue with TikTok, TikTok handles the sign-in and redirects the authorization result to the app's server-side Worker. The Worker exchanges the authorization code with TikTok, requests basic profile information, and returns a signed session that the browser keeps in session storage for up to one hour. The app displays the basic profile name. It does not ask for or store your TikTok password, and the current integration does not save TikTok access or refresh tokens. You can disconnect the local browser session using the Disconnect TikTok button.</p>
+
     <h2>Information not collected</h2>
-    <p>The app does not ask for your TikTok password or TikTok login. It does not collect or verify repost history, and it does not place TikTok account credentials in this website.</p>
+    <p>The app does not receive, collect, or verify TikTok repost history. TikTok sign-in does not enable repost-history access. The host manually selects the player they say reposted each video; this answer is stored in the room for voting and scoring and is not independently verified by the app.</p>
 
     <h2>TikTok embeds</h2>
     <p>When a host provides a public TikTok video URL, the app embeds the video through TikTok's player. TikTok may receive information from your browser while the embedded player loads, including standard network and device information, according to TikTok's own privacy policy.</p>
