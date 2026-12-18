@@ -70,7 +70,7 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <div id="gameArea" class="card hidden">
 <div class="row"><div><span class="pill" id="roundLabel">ROUND 1</span></div><div style="text-align:right"><span class="muted small" id="phaseLabel">VOTING</span></div></div>
 <div id="hostUpload" class="stack" style="margin-top:14px">
-<h2>Add the mystery TikTok</h2><input id="tiktokUrl" type="url" inputmode="url" placeholder="Paste TikTok video link here"><input id="repostCaption" maxlength="100" placeholder="Optional caption / clue"><button id="publishRepost">Show this video</button><p class="muted small">Paste a public TikTok video link. The game embeds the video but cannot fetch anyone's repost history automatically.</p>
+<h2>Add the mystery TikTok</h2><label for="repostedBy">Who actually reposted this video?</label><select id="repostedBy"><option value="">Choose the friend who reposted it</option></select><input id="tiktokUrl" type="url" inputmode="url" placeholder="Paste TikTok video link here"><input id="repostCaption" maxlength="100" placeholder="Optional caption / clue"><button id="publishRepost">Show this video</button><p class="muted small">Choose the actual player who reposted it, then paste the public video link they shared with permission. The game records your selection; it cannot independently verify repost history.</p>
 </div>
 <div id="repostView" class="hidden" style="margin-top:16px">
 <div class="repost"><iframe id="tiktokPlayer" title="Mystery TikTok video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:block;width:100%;aspect-ratio:9/16;max-height: min(720px,75vh);border:0;background:#08070d"></iframe><div class="caption" id="repostText"></div></div>
@@ -196,6 +196,11 @@ function renderGame(){
  const phase=roomData.phase, r=roomData.roundIndex, round=roomData.rounds?.[r];
  show("gameArea",phase!=="lobby");
  show("hostUpload",isHost&&phase==="upload");
+ if(isHost&&phase==="upload"){
+  const selector=$("repostedBy"),previous=selector.value;
+  selector.innerHTML='<option value="">Choose the friend who reposted it</option>'+playersList().map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join("");
+  if(playersList().some(p=>p.id===previous))selector.value=previous;
+ }
  show("repostView",phase==="voting"&&!!round);
  show("revealArea",phase==="reveal"&&!!round);
  show("finishedArea",phase==="finished");
@@ -340,10 +345,12 @@ function extractTikTokVideoId(value){
 $("publishRepost").onclick=async()=>{
  const url=$("tiktokUrl").value.trim(),videoId=extractTikTokVideoId(url);
  if(!videoId)return say("Use a full TikTok video URL containing /video/VIDEO_ID. Short links may not work.",true);
+ const answerId=$("repostedBy").value;
+ if(!answerId)return say("Choose the player who actually reposted this video.",true);
  const r=roomData.roundIndex,caption=$("repostCaption").value.trim().slice(0,100);$("publishRepost").disabled=true;
  try{
-  const res=await runTransaction(roomRef(),room=>{if(!room||room.hostId!==uid||room.phase!=="upload"||room.roundIndex!==r)return;const ids=Object.keys(room.players||{});if(!ids.length)return;room.rounds=room.rounds||{};room.rounds[r]={caption,videoId,answerId:ids[Math.floor(Math.random()*ids.length)],votes:{}};room.phase="voting";return room});
-  if(res.committed){$("tiktokUrl").value="";$("repostCaption").value="";say("TikTok video is live. Everyone can watch and vote!")}else say("The round has already changed.",true);
+  const res=await runTransaction(roomRef(),room=>{if(!room||room.hostId!==uid||room.phase!=="upload"||room.roundIndex!==r)return;if(!room.players?.[answerId])return;room.rounds=room.rounds||{};room.rounds[r]={caption,videoId,answerId,votes:{}};room.phase="voting";return room});
+  if(res.committed){$("tiktokUrl").value="";$("repostCaption").value="";$("repostedBy").value="";say("Video posted. The selected player is the answer; everyone can now vote.")}else say("The round changed or that player is no longer in the room. Please check and try again.",true);
  }catch(e){say(e.message,true)}finally{$("publishRepost").disabled=false}
 };
 $("submitVote").onclick=async()=>{
