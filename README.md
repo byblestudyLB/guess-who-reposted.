@@ -4,7 +4,7 @@ A mobile-friendly web game for **2–15 players** in one room. It uses Firebase 
 
 ## Important privacy note
 
-The app currently does **not** connect to TikTok or read anyone's repost history. The host supplies a public TikTok video URL for each round, and the game attempts to display the embedded video. Only use videos the people involved have agreed to include.
+The app currently does **not** connect to TikTok or read anyone's repost history. The host supplies a public TikTok video URL and selects the player who actually reposted it for each round. The game attempts to display the embedded video. Only use videos the people involved have agreed to include.
 
 ## TikTok tutorial: add a video to a round
 
@@ -13,7 +13,7 @@ The app currently does **not** connect to TikTok or read anyone's repost history
 3. The host pastes the URL under **Add the mystery TikTok** and taps **Show this video**.
 4. The game embeds the video when TikTok allows that video to be embedded. Private, deleted, age-restricted, or otherwise unavailable videos may not play.
 
-This is a manual video-link flow, not verified repost detection. A player could submit any video, so the game cannot currently prove that the selected player reposted it.
+This is a manual, host-reported answer flow, not verified repost detection. The host must select the player who actually reposted the video. The game records that selection for scoring but cannot independently prove it.
 
 
 ## TikTok Login and repost-history research
@@ -75,7 +75,7 @@ For a private friend-group prototype, use these rules:
 ## Gameplay
 
 - The host adds a TikTok video URL each round.
-- The app randomly chooses a player as the answer for that round.
+- The host selects the player who actually reposted the video. That selected player is the answer for the round.
 - Everyone votes on their own phone.
 - Once all players have voted, the answer is revealed.
 - Correct guesses earn 1 point. There are five rounds, then a final leaderboard.
