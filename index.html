@@ -217,7 +217,7 @@ function renderGame(){
  if(phase==="voting")renderVoting(r,round);
  if(phase==="reveal")renderReveal(round);
 }
-function renderVoting(function renderVoting(r,round){
+function renderVoting(r,round){
  const videoId=round.videoId;
  $("tiktokPlayer").src=videoId?("https://www.tiktok.com/player/v1/"+encodeURIComponent(videoId)+"?autoplay=0&description=0&music_info=0"):"";
  $("repostText").textContent=round.caption||"A mystery repost…";
