@@ -1,4 +1,5 @@
 const APP_ORIGIN = "https://byblestudylb.github.io";
+const APP_URL = "https://byblestudylb.github.io/guess-who-reposted./";
 
 function corsHeaders() {
   return {
@@ -69,8 +70,8 @@ export default {
    const state=url.searchParams.get("state")||"";
    const code=url.searchParams.get("code");
    const clear=clearStateCookie();
-   if(!env.TIKTOK_CLIENT_KEY||!env.TIKTOK_CLIENT_SECRET||!env.TIKTOK_REDIRECT_URI||!env.SESSION_SECRET)return redirect(APP_ORIGIN+"/?tiktok_error=backend_not_configured",{"Set-Cookie":clear});
-   if(!saved||!state||saved!==state||!code)return redirect(APP_ORIGIN+"/?tiktok_error=authorization_failed",{"Set-Cookie":clear});
+   if(!env.TIKTOK_CLIENT_KEY||!env.TIKTOK_CLIENT_SECRET||!env.TIKTOK_REDIRECT_URI||!env.SESSION_SECRET)return redirect(APP_URL+"?tiktok_error=backend_not_configured",{"Set-Cookie":clear});
+   if(!saved||!state||saved!==state||!code)return redirect(APP_URL+"?tiktok_error=authorization_failed",{"Set-Cookie":clear});
    try {
     const tokenResponse=await fetch("https://open.tiktokapis.com/v2/oauth/token/",{
      method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
@@ -85,9 +86,9 @@ export default {
     const user=profileData.data?.user;
     if(!profileResponse.ok||!user?.open_id)throw new Error("TikTok profile request failed");
     const session=await makeSession({open_id:user.open_id,display_name:user.display_name||"TikTok user",avatar_url:user.avatar_url||""},env.SESSION_SECRET);
-    return redirect(APP_ORIGIN+"/#tiktok_session="+encodeURIComponent(session),{"Set-Cookie":clear,"Cache-Control":"no-store"});
+    return redirect(APP_URL+"#tiktok_session="+encodeURIComponent(session),{"Set-Cookie":clear,"Cache-Control":"no-store"});
    } catch(e) {
-    return redirect(APP_ORIGIN+"/?tiktok_error=login_failed",{"Set-Cookie":clear});
+    return redirect(APP_URL+"?tiktok_error=login_failed",{"Set-Cookie":clear});
    }
   }
   if(url.pathname==="/auth/me") {
