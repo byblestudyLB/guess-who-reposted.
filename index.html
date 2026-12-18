@@ -93,6 +93,78 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <div id="toast" class="footer" aria-live="polite"></div>
 <div class="footer">Made for 2–15 friends · Free to play · Optional TikTok profile sign-in<br><a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a></div>
 </main>
+<script>
+(() => {
+  const BACKEND = "https://who-reposted-api.bspam3066.workers.dev";
+  const KEY = "gwr_tiktok_session";
+  const el = id => document.getElementById(id);
+  const status = (message, error=false) => {
+    const node = el("tiktokStatus");
+    if (!node) return;
+    node.textContent = message;
+    node.className = "small " + (error ? "error" : "muted");
+  };
+  const profile = el("tiktokProfile");
+  const button = el("connectTikTok");
+
+  function readSession() {
+    const raw = location.hash.startsWith("#") ? location.hash.slice(1) : location.hash;
+    const entry = raw.split("&").find(part => part.startsWith("tiktok_session="));
+    if (entry) {
+      status("Finishing TikTok sign-in…");
+      try {
+        const token = decodeURIComponent(entry.slice("tiktok_session=".length));
+        sessionStorage.setItem(KEY, token);
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (error) {
+        status("Your browser couldn't save the sign-in session. Please try again in a normal Safari tab.", true);
+      }
+    }
+    if (new URLSearchParams(location.search).has("tiktok_error")) {
+      status("TikTok sign-in did not complete. Please try again.", true);
+      history.replaceState(null, "", location.pathname);
+    }
+  }
+
+  async function loadProfile() {
+    const token = sessionStorage.getItem(KEY);
+    if (!token) return;
+    status("Checking your TikTok sign-in…");
+    try {
+      const response = await fetch(BACKEND + "/auth/me", {
+        headers: { Authorization: "Bearer " + token },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("The sign-in session could not be verified (HTTP " + response.status + ").");
+      const data = await response.json();
+      const name = String(data.display_name || "TikTok user").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+      profile.textContent = "Connected as @" + name;
+      profile.classList.remove("hidden");
+      button.textContent = "Disconnect TikTok";
+      status("TikTok profile connected. Repost history is not available to this app.");
+    } catch (error) {
+      sessionStorage.removeItem(KEY);
+      status(error.message || "TikTok sign-in couldn't be verified. Please connect again.", true);
+    }
+  }
+
+  button.addEventListener("click", () => {
+    if (sessionStorage.getItem(KEY)) {
+      sessionStorage.removeItem(KEY);
+      profile.classList.add("hidden");
+      button.textContent = "Continue with TikTok";
+      status("TikTok profile disconnected from this browser.");
+      return;
+    }
+    location.href = BACKEND + "/auth/tiktok";
+  });
+
+  readSession();
+  loadProfile();
+})();
+</script>
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,get,update,onValue,runTransaction,remove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -306,60 +378,6 @@ $("leaveRoom").onclick=async()=>{
 };
 $("backHome").onclick=()=>escapeRoom();
 
-const TIKTOK_BACKEND_URL = "https://who-reposted-api.bspam3066.workers.dev";
-const TIKTOK_SESSION_KEY = "gwr_tiktok_session";
-function showTikTokStatus(message, error=false) {
-  $("tiktokStatus").textContent=message;
-  $("tiktokStatus").className="small "+(error?"error":"muted");
-}
-function readTikTokSession() {
-  const match=location.hash.match(/(?:^|&)tiktok_session=([^&]+)/);
-  if(match) {
-    try { sessionStorage.setItem(TIKTOK_SESSION_KEY,decodeURIComponent(match[1])); }
-    catch {}
-    history.replaceState(null,"",location.pathname+location.search);
-  }
-  if(new URLSearchParams(location.search).has("tiktok_error")) {
-    showTikTokStatus("TikTok sign-in did not complete. Please try again.",true);
-    history.replaceState(null,"",location.pathname);
-  }
-}
-async function loadTikTokProfile() {
-  const token=sessionStorage.getItem(TIKTOK_SESSION_KEY);
-  if(!token)return;
-  if(TIKTOK_BACKEND_URL.includes("YOUR-WORKER-NAME")) {
-    showTikTokStatus("The secure TikTok backend still needs to be deployed.",true);
-    return;
-  }
-  try {
-    const response=await fetch(TIKTOK_BACKEND_URL+"/auth/me",{headers:{Authorization:"Bearer "+token}});
-    if(!response.ok)throw new Error("Session expired");
-    const profile=await response.json();
-    const name=String(profile.display_name||"TikTok user").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    $("tiktokProfile").textContent="Connected as @"+name;
-    $("tiktokProfile").classList.remove("hidden");
-    $("connectTikTok").textContent="Disconnect TikTok";
-    showTikTokStatus("TikTok profile connected. Repost history is not available to this app.");
-  } catch(e) {
-    sessionStorage.removeItem(TIKTOK_SESSION_KEY);
-    showTikTokStatus("TikTok session expired or backend is not ready. Please connect again.",true);
-  }
-}
-$("connectTikTok").onclick=()=>{
-  if(sessionStorage.getItem(TIKTOK_SESSION_KEY)) {
-    sessionStorage.removeItem(TIKTOK_SESSION_KEY);
-    $("tiktokProfile").classList.add("hidden");
-    $("connectTikTok").textContent="Continue with TikTok";
-    showTikTokStatus("TikTok profile disconnected from this browser.");
-    return;
-  }
-  if(TIKTOK_BACKEND_URL.includes("YOUR-WORKER-NAME")) {
-    showTikTokStatus("Login button added, but the secure backend must be deployed and configured before sign-in can work.",true);
-    return;
-  }
-  location.href=TIKTOK_BACKEND_URL+"/auth/tiktok";
-};
-readTikTokSession();
-loadTikTokProfile();
+
 </script>
 </body></html>
