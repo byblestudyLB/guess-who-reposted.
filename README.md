@@ -4,19 +4,22 @@ A mobile-friendly web game for **2–15 players** in one room. It uses Firebase 
 
 ## Important privacy note
 
-The app currently does **not** connect to TikTok or read anyone's repost history. The host supplies a public TikTok video URL and selects the player who actually reposted it for each round. The game attempts to display the embedded video. Only use videos the people involved have agreed to include.
+The game does not automatically read TikTok repost history. Each player submits up to five public TikTok video links that they personally reposted and agree to include. When the host starts, the game randomly selects five submissions and automatically assigns each round's answer to the player who submitted that video.
 
-## TikTok tutorial: add a video to a round
+## Add your reposts
 
-1. Ask the friend who reposted the video for permission to include it.
-2. Have them copy the full TikTok video URL and send it to the host.
-3. The host pastes the URL under **Add the mystery TikTok** and taps **Show this video**.
-4. The game embeds the video when TikTok allows that video to be embedded. Private, deleted, age-restricted, or otherwise unavailable videos may not play.
+1. Join the room using its five-character code.
+2. While the room is in the waiting room, each player pastes a public TikTok video link that they personally reposted and want included.
+3. Each player can add up to five different videos.
+4. The host starts when at least five submissions are available.
+5. The game randomly chooses five submissions, creates the rounds, and uses the submitting player as the answer. No host answer selection is needed.
 
-This is a manual, host-reported answer flow, not verified repost detection. The host must select the player who actually reposted the video. The game records that selection for scoring but cannot independently prove it.
+The game only extracts the numeric video ID from a full TikTok URL containing `/video/VIDEO_ID`. Short links may not work. TikTok controls whether an embedded video can play.
 
+This is automatic random selection from player-submitted links, not automatic detection or verification of TikTok repost history.
 
 ## TikTok Login and repost-history research
+
 
 TikTok Login Kit can authenticate a player and, with the appropriate approved scopes, provide basic profile information or access to the player's public videos. Ordinary Login Kit permissions do **not** expose the player's repost history. TikTok's reposted-videos endpoint belongs to the restricted Research API and is not a general-purpose feature for a friend-group game. Therefore, adding a normal TikTok login would not verify who reposted a video or automatically import reposts.
 
@@ -74,13 +77,14 @@ For a private friend-group prototype, use these rules:
 
 ## Gameplay
 
-- The host adds a TikTok video URL each round.
-- The host selects the player who actually reposted the video. That selected player is the answer for the round.
+- Every player can submit up to five of their own public repost links in the lobby.
+- The host needs at least five valid submissions to start.
+- The game randomly selects five submissions and stores the submitter as the answer.
 - Everyone votes on their own phone.
 - Once all players have voted, the answer is revealed.
 - Correct guesses earn 1 point. There are five rounds, then a final leaderboard.
-- Once every player has voted, the host's phone reveals the answer and awards points, so each round is scored exactly once.
-- If a player leaves mid-round, the round continues without them.
+- The host's phone runs the reveal and awards points once per round.
+- If a player leaves mid-game, their already-selected round remains playable.
 - TikTok embeds depend on TikTok availability and embed permissions.
 - Players with the same score share a rank on the leaderboard (1, 1, 3, ...).
 
