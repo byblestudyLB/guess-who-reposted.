@@ -31,8 +31,10 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <details class="card tutorial">
 <summary>How to use a TikTok repost in the game</summary>
 <ol class="muted small">
-<li>Each player adds links to their own public reposts in the room before the game starts.</li><li>The game randomly selects five submitted videos and keeps each submitter as the answer.</li><li>Only public videos that TikTok permits to be embedded may play. TikTok does not provide this game with automatic repost-history access.</li>
-
+<li>Each player adds links to their own public reposts in the room before the game starts.</li>
+<li>The game randomly selects five submitted videos and keeps each submitter as the answer.</li>
+<li>Only public videos that TikTok permits to be embedded may play. This app does not automatically access TikTok repost history.</li>
+</ol>
 </details>
 <section id="setupNotice" class="card hidden">
 <h2>First, connect your free game database</h2>
@@ -174,7 +176,7 @@ button{border:0;padding:13px 16px;font-weight:800;cursor:pointer;background:line
 <script type="module">
 import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,get,update,onValue,runTransaction,remove,push} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const MIN_PLAYERS=2, MAX_PLAYERS=15, TOTAL_ROUNDS=5;
 const CODE_CHARS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const $=id=>document.getElementById(id);
@@ -205,7 +207,7 @@ function drawPlayers(){
 function renderGame(){
  const phase=roomData.phase, r=roomData.roundIndex, round=roomData.rounds?.[r];
  show("gameArea",phase!=="lobby");
- ,phase==="voting"&&!!round);
+ show("repostView",phase==="voting"&&!!round);
  show("revealArea",phase==="reveal"&&!!round);
  show("finishedArea",phase==="finished");
  if(phase==="finished")$("finalScores").innerHTML=rankedScores().map(p=>`<div class="scoreline"><span>${p.rank}. ${escapeHtml(p.name)}</span><b>${p.score} pts</b></div>`).join("");
@@ -215,7 +217,7 @@ function renderGame(){
  if(phase==="voting")renderVoting(r,round);
  if(phase==="reveal")renderReveal(round);
 }
-function renderVoting(r,round){
+function renderVoting(function renderVoting(r,round){
  const videoId=round.videoId;
  $("tiktokPlayer").src=videoId?("https://www.tiktok.com/player/v1/"+encodeURIComponent(videoId)+"?autoplay=0&description=0&music_info=0"):"";
  $("repostText").textContent=round.caption||"A mystery repost…";
